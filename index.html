@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Español: La Casa</title>
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --card-bg: rgba(23, 28, 41, 0.95);
+            --accent: #00d2ff;
+            --purple: #9d50bb;
+            --text: #e0e6ed;
+            --success: #00ff88;
+            --error: #ff4d4d;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 35px 35px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 550px;
+            z-index: 10;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-pill {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid var(--accent);
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+            text-align: center;
+            min-height: 70px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            line-height: 1.3;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            transform: translateY(-2px);
+        }
+
+        .shop-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            border: none;
+            font-weight: 800;
+            padding: 18px;
+            text-transform: uppercase;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .feedback {
+            text-align: center;
+            height: 25px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="panel">
+        <div class="stats-row">
+            <div class="stat-pill">🪙 Monedas: <span id="coins">0</span></div>
+            <div class="stat-pill">⚡ Multi: x<span id="multi">1</span></div>
+        </div>
+        <h2 id="question">Cargando preguntas...</h2>
+        <div class="options-grid" id="options-grid"></div>
+        <div class="feedback" id="msg"></div>
+    </div>
+
+    <div class="panel">
+        <div style="text-align:center; font-size: 0.7rem; color: var(--purple); margin-bottom: 10px; font-weight: bold;">TIENDA DE MEJORAS</div>
+        <button class="shop-btn" id="buy-multi">
+            Mejorar Multiplicador (Costo fijo: <span id="cost">50</span>)
+        </button>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        const questions = [
+            { q: "Completa la frase: Mi primo _________ en una casa grande.", a: "vive", options: ["vive", "viven", "vivo", "vivimos"] },
+            { q: "Completa la frase: En mi familia ________ cinco personas y _______ en un piso moderno.", a: "hay, vivimos", options: ["hay, vivimos", "somos, vivo", "están, viven", "hay, vive"] },
+            { q: "Traduce: En el dormitorio de mi hermano hay un escritorio y una cama.", a: "In my brother's bedroom there is a desk and a bed", options: ["In my brother's bedroom there is a desk and a bed", "In my sister's bedroom there is a desk and a bed", "In my brother's house there is a desk and a bed", "In my bedroom there is a desk and a bed"] },
+            { q: "Corrige la frase: En mi piso somos tres dormitorios y una cocina", a: "En mi piso hay tres dormitorios y una cocina", options: ["En mi piso hay tres dormitorios y una cocina", "En mi piso tiene tres dormitorios y una cocina", "En mi piso son tres dormitorios y una cocina", "En mi piso están tres dormitorios y una cocina"] },
+            { q: "Traduce: En mi dormitorio no hay una alfombra.", a: "In my bedroom there is no carpet", options: ["In my bedroom there is no carpet", "In my bedroom there is a carpet", "In the kitchen there is no carpet", "In my bedroom there is no bed"] },
+            { q: "Organiza la frase: 'tienen / y / Mi / grande. / dormitorio / un / padre / madre / mi'", a: "Mi madre y mi padre tienen un dormitorio grande", options: ["Mi madre y mi padre tienen un dormitorio grande", "Mi padre y mi madre tienen dormitorio un grande", "Mi madre y mi padre tiene un dormitorio grande", "Mi madre y mi padre tienen el dormitorio grande"] },
+            { q: "¿Cómo se dice: 'I like my apartment because it is big and modern'?", a: "Me gusta mi piso porque es grande y moderno", options: ["Me gusta mi piso porque es grande y moderno", "Me gusta mi casa porque es grande y moderno", "Mi madre y mi padre tienen un dormitorio grande", "Me gusta mi piso porque es feo y moderno"] },
+            { q: "¿Cuál es el significado de: Mis tíos viven en una casa grande en la montaña?", a: "My aunt and my uncle live in a big house in the mountains", options: ["My aunt and my uncle live in a big house in the mountains", "My grandparents live in a big house in the mountains", "My aunt and my uncle live in a small house in the mountains", "My aunt and my uncle live in a big house on the coast"] }
+        ];
+
+        let coins = 0;
+        let multiplier = 1;
+        const upgradeCost = 50; // Const used so it never changes
+        let currentQ = null;
+
+        const qEl = document.getElementById('question');
+        const optGrid = document.getElementById('options-grid');
+        const coinEl = document.getElementById('coins');
+        const multiEl = document.getElementById('multi');
+        const msgEl = document.getElementById('msg');
+        const shopBtn = document.getElementById('buy-multi');
+
+        function loadNewQuestion() {
+            let nextQ;
+            do { nextQ = questions[Math.floor(Math.random() * questions.length)]; } 
+            while (nextQ === currentQ);
+            
+            currentQ = nextQ;
+            qEl.innerText = currentQ.q;
+            optGrid.innerHTML = '';
+            msgEl.innerText = '';
+            
+            [...currentQ.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'btn';
+                b.innerText = opt;
+                b.onclick = () => {
+                    if (opt === currentQ.a) {
+                        const gain = 10 * multiplier;
+                        coins += gain;
+                        msgEl.style.color = 'var(--success)';
+                        msgEl.innerText = "¡Correcto! +" + gain;
+                        updateDisplay();
+                        optGrid.style.pointerEvents = 'none';
+                        setTimeout(() => { optGrid.style.pointerEvents = 'all'; loadNewQuestion(); }, 1000);
+                    } else {
+                        msgEl.style.color = 'var(--error)';
+                        msgEl.innerText = "¡Casi! Prueba otra vez.";
+                    }
+                };
+                optGrid.appendChild(b);
+            });
+        }
+
+        shopBtn.onclick = () => {
+            if (coins >= upgradeCost) {
+                coins -= upgradeCost;
+                multiplier++;
+                msgEl.style.color = 'var(--accent)';
+                msgEl.innerText = "¡Multiplicador Nivel " + multiplier + "!";
+                updateDisplay();
+            } else {
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerText = "¡Te faltan monedas!";
+            }
+        };
+
+        function updateDisplay() {
+            coinEl.innerText = coins;
+            multiEl.innerText = multiplier;
+        }
+
+        loadNewQuestion();
+    };
+</script>
+</body>
+</html>
