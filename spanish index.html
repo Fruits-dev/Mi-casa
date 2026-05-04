@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Quiz Master - Wheel of Fortune Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --purple: #818cf8;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+            --error: #f87171;
+            --border: rgba(255, 255, 255, 0.1);
+            --gold: #fbbf24;
+            --wheel-border: #1e293b;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.15) 0%, transparent 40%);
+            color: var(--text);
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; padding: 20px; overflow-x: hidden;
+        }
+
+        .game-container { width: 100%; max-width: 500px; animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel {
+            background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 24px; padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); margin-bottom: 24px;
+        }
+
+        .stats-row { display: flex; justify-content: space-between; margin-bottom: 24px; gap: 12px; }
+        .stat-pill {
+            flex: 1; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 16px;
+            border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center;
+        }
+        .stat-pill:first-child { border-left: 3px solid var(--gold); }
+        .stat-pill:last-child { border-left: 3px solid var(--accent); }
+        .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-value { font-size: 1.2rem; font-weight: 800; color: #fff; }
+
+        h2 { text-align: center; font-size: 1.25rem; line-height: 1.5; margin: 0 0 24px 0; min-height: 60px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .btn {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--text);
+            padding: 18px; border-radius: 16px; cursor: pointer; transition: all 0.2s;
+            text-align: left; font-size: 1rem; font-family: inherit;
+        }
+        .btn:hover { background: rgba(255, 255, 255, 0.08); transform: translateX(5px); border-color: var(--accent); }
+        .btn.correct { background: var(--success) !important; color: #064e3b !important; font-weight: 600; }
+        .btn.wrong { background: var(--error) !important; color: #7f1d1d !important; font-weight: 600; }
+
+        /* Wheel of Fortune Styling */
+        .wheel-section { text-align: center; position: relative; }
+        .wheel-title { font-size: 0.8rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+        
+        .wheel-outer {
+            position: relative; width: 280px; height: 280px; margin: 0 auto 24px;
+            padding: 10px; border-radius: 50%;
+            background: #1e293b;
+            box-shadow: 0 0 0 5px #1e293b, 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .wheel-outer::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%; border: 8px dotted #fff; opacity: 0.3; animation: rotateLights 10s linear infinite;
+        }
+        @keyframes rotateLights { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 30px; height: 40px; background: #fff; clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 30; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .wheel-container {
+            width: 100%; height: 100%; border-radius: 50%; position: relative;
+            overflow: hidden; transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1);
+            background: #1e293b; border: 4px solid #fff;
+        }
+
+        .wheel-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 50px; height: 50px; background: #fff; border-radius: 50%; z-index: 25;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #1e293b; font-size: 0.8rem;
+        }
+
+        .segment {
+            position: absolute; width: 50%; height: 50%; transform-origin: 100% 100%; left: 0; top: 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .segment-text {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(45deg);
+            color: white; font-weight: 800; font-size: 0.8rem; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            white-space: nowrap;
+        }
+
+        .shop-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent), var(--purple));
+            border: none; font-weight: 800; padding: 18px; border-radius: 16px; color: white;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; font-family: inherit;
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4); transition: all 0.3s;
+        }
+        .shop-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+        .shop-btn:disabled { background: #334155; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
+
+        .feedback { text-align: center; height: 30px; margin-top: 20px; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .confetti { position: fixed; width: 10px; height: 10px; z-index: 100; }
+
+        /* Leaderboard Styling */
+        .leaderboard-panel { margin-top: 24px; }
+        .leaderboard-title { font-size: 1rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; text-align: center; }
+        .leaderboard-list { list-style: none; padding: 0; margin: 0; }
+        .leaderboard-item {
+            display: flex; justify-content: space-between; padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+        .leaderboard-item.top { border-color: var(--gold); background: rgba(251, 191, 36, 0.1); }
+        .rank { font-weight: 800; color: var(--gold); margin-right: 10px; }
+        .name { flex: 1; font-weight: 600; }
+        .score { font-weight: 800; color: var(--accent); }
+
+        .name-input-panel {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .name-input-box {
+            background: var(--card-bg); padding: 30px; border-radius: 24px;
+            border: 1px solid var(--accent); width: 90%; max-width: 400px; text-align: center;
+        }
+        .name-input {
+            width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border);
+            background: rgba(0,0,0,0.3); color: white; font-size: 1.1rem; margin-bottom: 20px;
+            text-align: center; outline: none;
+        }
+        .name-input:focus { border-color: var(--accent); }
+
+        .user-tag {
+            font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px; text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .logout-btn {
+            background: none; border: none; color: var(--error); cursor: pointer;
+            font-size: 0.7rem; text-decoration: underline; padding: 0;
+        }
+
+        @media (max-width: 400px) { .wheel-outer { width: 240px; height: 240px; } }
+    </style>
+</head>
+<body>
+
+<!-- Name Input Overlay -->
+<div id="name-overlay" class="name-input-panel">
+    <div class="name-input-box">
+        <h3 id="overlay-title">Welcome, Player!</h3>
+        <p id="overlay-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Enter your name for the leaderboard:</p>
+        <input type="text" id="player-name-input" class="name-input" placeholder="Your Name" maxlength="15">
+        <button class="shop-btn" id="start-game-btn">Start Playing</button>
+    </div>
+</div>
+
+<div class="game-container">
+    <div class="user-tag" id="user-tag" style="display: none;">
+        Playing as: <b id="display-name" style="color: var(--accent);"></b>
+        <button class="logout-btn" id="logout-btn">(Change Name)</button>
+    </div>
+
+    <div class="panel">
+        <div class="stats-row">
+            <div class="stat-pill">
+                <span class="stat-label">Balance</span>
+                <span class="stat-value">🪙 <span id="coins">0</span></span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Multiplier</span>
+                <span class="stat-value">⚡ x<span id="multi">1</span></span>
+            </div>
+        </div>
+        <h2 id="question">Loading...</h2>
+        <div class="options-grid" id="options-grid"></div>
+        <div class="feedback" id="msg"></div>
+    </div>
+
+    <div class="panel wheel-section">
+        <div class="wheel-title">Wheel of Fortune</div>
+        <div class="wheel-outer">
+            <div class="wheel-pointer"></div>
+            <div class="wheel-center">SPIN</div>
+            <div id="wheel" class="wheel-container"></div>
+        </div>
+        <button class="shop-btn" id="spin-btn">Spin for 25 Coins</button>
+        <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 12px;">Win Multipliers, Coins, or Lose it all!</p>
+    </div>
+
+    <div class="panel">
+        <button class="shop-btn" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); box-shadow: none;" id="buy-multi">
+            Buy +1 Multiplier <span style="color: var(--gold); margin-left: 8px;">(100 🪙)</span>
+        </button>
+    </div>
+
+    <!-- Leaderboard Panel -->
+    <div class="panel leaderboard-panel">
+        <div class="leaderboard-title">🏆 Global Leaderboard</div>
+        <ul class="leaderboard-list" id="leaderboard-list">
+            <li class="leaderboard-item" style="justify-content: center; color: var(--text-muted);">Loading rankings...</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+<script>
+    // --- FIREBASE CONFIGURATION ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyCPUaT1fLjOR5VnbvdjtJKXNxrQ1O-uazE",
+        authDomain: "spanish-47f2f.firebaseapp.com",
+        databaseURL: "https://spanish-47f2f-default-rtdb.firebaseio.com",
+        projectId: "spanish-47f2f",
+        storageBucket: "spanish-47f2f.firebasestorage.app",
+        messagingSenderId: "205689102245",
+        appId: "1:205689102245:web:84496ab4df29a7b5c6d24c"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    window.onload = function() {
+        const questions = [
+            { q: "Complete: Mi primo _________ en una casa grande.", a: "vive", options: ["vive", "viven", "vivo", "vivimos"] },
+            { q: "Complete: En mi familia ________ cinco personas and _______ en un piso moderno.", a: "hay, vivimos", options: ["hay, vivimos", "somos, vivo", "están, viven", "hay, vive"] },
+            { q: "Translate: En el dormitorio de mi hermano hay un escritorio.", a: "In my brother's bedroom there is a desk and a bed", options: ["In my brother's bedroom there is a desk and a bed", "In my sister's bedroom there is a desk and a bed", "In my brother's house there is a desk and a bed", "In my bedroom there is a desk and a bed"] },
+            { q: "Fix: En mi piso somos tres dormitorios...", a: "En mi piso hay tres dormitorios y una cocina", options: ["En mi piso hay tres dormitorios and a kitchen", "En mi piso tiene tres dormitorios and a kitchen", "En mi piso son tres dormitorios and a kitchen", "En mi piso están tres dormitorios and a kitchen"] }
+        ];
+
+        const wheelSegments = [
+            { label: "BANKRUPT", color: "#000000", type: "bankrupt" },
+            { label: "1x MULTI", color: "#38bdf8", type: "multi", value: 1 },
+            { label: "50 COINS", color: "#4ade80", type: "coins", value: 50 },
+            { label: "2x MULTI", color: "#818cf8", type: "multi", value: 2 },
+            { label: "100 COINS", color: "#fbbf24", type: "coins", value: 100 },
+            { label: "3x MULTI", color: "#f472b6", type: "multi", value: 3 },
+            { label: "25 COINS", color: "#4ade80", type: "coins", value: 25 },
+            { label: "JACKPOT", color: "#f87171", type: "coins", value: 250 },
+            { label: "1x MULTI", color: "#38bdf8", type: "multi", value: 1 },
+            { label: "LOSE 50", color: "#475569", type: "lose", value: 50 },
+            { label: "2x MULTI", color: "#818cf8", type: "multi", value: 2 },
+            { label: "500 COINS", color: "#fbbf24", type: "coins", value: 500 }
+        ];
+
+        let coins = 50; 
+        let multiplier = 1;
+        let currentQ = null;
+        let isSpinning = false;
+        let rotation = 0;
+        let playerName = "";
+        let isChangingName = false;
+
+        const qEl = document.getElementById('question');
+        const optGrid = document.getElementById('options-grid');
+        const coinEl = document.getElementById('coins');
+        const multiEl = document.getElementById('multi');
+        const msgEl = document.getElementById('msg');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const buyMultiBtn = document.getElementById('buy-multi');
+        const leaderboardList = document.getElementById('leaderboard-list');
+        const nameOverlay = document.getElementById('name-overlay');
+        const userTag = document.getElementById('user-tag');
+        const displayName = document.getElementById('display-name');
+
+        // --- LOGIN / SAVE SYSTEM ---
+        function checkExistingUser() {
+            const savedName = localStorage.getItem('quiz_player_name');
+            if (savedName) {
+                playerName = savedName;
+                const savedCoins = localStorage.getItem('quiz_coins');
+                const savedMulti = localStorage.getItem('quiz_multi');
+                if (savedCoins) coins = parseInt(savedCoins);
+                if (savedMulti) multiplier = parseInt(savedMulti);
+                
+                showUserTag();
+                initGame();
+            } else {
+                nameOverlay.style.display = 'flex';
+            }
+        }
+
+        document.getElementById('start-game-btn').onclick = function() {
+            const input = document.getElementById('player-name-input').value.trim();
+            if (input) {
+                const oldName = playerName;
+                playerName = input;
+                
+                // If we are changing name, remove the old entry from Firebase
+                if (isChangingName && oldName && oldName !== playerName) {
+                    db.ref('leaderboard/' + oldName).remove();
+                }
+
+                localStorage.setItem('quiz_player_name', playerName);
+                nameOverlay.style.display = 'none';
+                isChangingName = false;
+                showUserTag();
+                
+                // If it's a new game, init. If it's a name change, just sync.
+                if (!currentQ) {
+                    initGame();
+                } else {
+                    syncScore();
+                }
+            } else {
+                alert("Please enter a name!");
+            }
+        };
+
+        document.getElementById('logout-btn').onclick = function() {
+            isChangingName = true;
+            document.getElementById('overlay-title').innerText = "Change Name";
+            document.getElementById('overlay-desc').innerText = "Your current progress will be moved to the new name.";
+            document.getElementById('player-name-input').value = playerName;
+            nameOverlay.style.display = 'flex';
+        };
+
+        function showUserTag() {
+            userTag.style.display = 'flex';
+            displayName.innerText = playerName;
+        }
+
+        function saveProgress() {
+            localStorage.setItem('quiz_coins', coins);
+            localStorage.setItem('quiz_multi', multiplier);
+            syncScore();
+        }
+
+        function initGame() {
+            initWheel();
+            updateDisplay();
+            loadNewQuestion();
+            syncScore();
+            listenToLeaderboard();
+        }
+
+        function initWheel() {
+            const segmentAngle = 360 / wheelSegments.length;
+            wheelSegments.forEach((seg, i) => {
+                const el = document.createElement('div');
+                el.className = 'segment';
+                el.style.backgroundColor = seg.color;
+                el.style.transform = `rotate(${i * segmentAngle}deg) skewY(${90 - segmentAngle}deg)`;
+                const text = document.createElement('div');
+                text.className = 'segment-text';
+                text.innerText = seg.label;
+                text.style.transform = `skewY(-${90 - segmentAngle}deg) rotate(${segmentAngle / 2}deg) translateY(-90px)`;
+                el.appendChild(text);
+                wheel.appendChild(el);
+            });
+        }
+
+        function loadNewQuestion() {
+            let nextQ;
+            do { nextQ = questions[Math.floor(Math.random() * questions.length)]; } while (nextQ === currentQ);
+            currentQ = nextQ;
+            qEl.innerText = currentQ.q;
+            optGrid.innerHTML = '';
+            [...currentQ.options].sort(() => Math.random() - 0.5).forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'btn';
+                b.innerText = opt;
+                b.onclick = () => handleAnswer(opt, b);
+                optGrid.appendChild(b);
+            });
+        }
+
+        function handleAnswer(selected, btn) {
+            const allBtns = optGrid.querySelectorAll('.btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+            if (selected === currentQ.a) {
+                const reward = 10 * multiplier;
+                coins += reward;
+                btn.classList.add('correct');
+                msgEl.style.color = 'var(--success)';
+                msgEl.innerHTML = `✨ Correct! +${reward}`;
+                updateDisplay();
+                saveProgress();
+                setTimeout(() => { msgEl.innerText = ""; loadNewQuestion(); }, 1200);
+            } else {
+                btn.classList.add('wrong');
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerHTML = `❌ Try again!`;
+                setTimeout(() => {
+                    msgEl.innerText = "";
+                    allBtns.forEach(b => { b.style.pointerEvents = 'all'; b.classList.remove('wrong'); });
+                }, 1000);
+            }
+        }
+
+        spinBtn.onclick = function() {
+            if (isSpinning || coins < 25) return;
+            coins -= 25;
+            isSpinning = true;
+            updateDisplay();
+            msgEl.style.color = 'var(--accent)';
+            msgEl.innerText = "Big money, big money...";
+
+            const segmentAngle = 360 / wheelSegments.length;
+            const randomIndex = Math.floor(Math.random() * wheelSegments.length);
+            const extraDegrees = (wheelSegments.length - randomIndex) * segmentAngle - (segmentAngle / 2);
+            const totalSpins = 8 * 360; 
+            rotation += totalSpins + extraDegrees - (rotation % 360); 
+            wheel.style.transform = `rotate(${rotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                const result = wheelSegments[randomIndex];
+                processWheelResult(result);
+                updateDisplay();
+                saveProgress();
+            }, 5000);
+        };
+
+        function processWheelResult(res) {
+            if (res.type === "bankrupt") {
+                coins = 0;
+                multiplier = 1;
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerText = "😱 BANKRUPT! Lost everything!";
+            } else if (res.type === "multi") {
+                multiplier += res.value;
+                msgEl.style.color = 'var(--purple)';
+                msgEl.innerText = `🔥 MULTIPLIER! +${res.value}x`;
+                createConfetti("#818cf8");
+            } else if (res.type === "coins") {
+                coins += res.value;
+                msgEl.style.color = 'var(--success)';
+                msgEl.innerText = `💰 WIN! +${res.value} Coins`;
+                createConfetti("#fbbf24");
+            } else if (res.type === "lose") {
+                coins = Math.max(0, coins - res.value);
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerText = `📉 OUCH! Lost ${res.value} Coins`;
+            }
+        }
+
+        buyMultiBtn.onclick = () => {
+            if (coins >= 100) {
+                coins -= 100;
+                multiplier++;
+                updateDisplay();
+                saveProgress();
+                msgEl.style.color = 'var(--gold)';
+                msgEl.innerText = "⚡ Multiplier Upgraded!";
+                setTimeout(() => { msgEl.innerText = ""; }, 1500);
+            }
+        };
+
+        function updateDisplay() {
+            coinEl.innerText = coins;
+            multiEl.innerText = multiplier;
+            spinBtn.disabled = coins < 25 || isSpinning;
+            buyMultiBtn.disabled = coins < 100 || isSpinning;
+        }
+
+        function syncScore() {
+            if (!db || !playerName) return;
+            db.ref('leaderboard/' + playerName).set({
+                name: playerName,
+                score: coins,
+                multiplier: multiplier,
+                timestamp: Date.now()
+            });
+        }
+
+        function listenToLeaderboard() {
+            if (!db) return;
+            db.ref('leaderboard').orderByChild('score').limitToLast(10).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    leaderboardList.innerHTML = '<li class="leaderboard-item" style="justify-content: center; color: var(--text-muted);">No rankings yet!</li>';
+                    return;
+                }
+                const sorted = Object.values(data).sort((a, b) => b.score - a.score);
+                leaderboardList.innerHTML = '';
+                sorted.forEach((player, index) => {
+                    const li = document.createElement('li');
+                    li.className = `leaderboard-item ${index < 3 ? 'top' : ''}`;
+                    li.innerHTML = `
+                        <span class="rank">#${index + 1}</span>
+                        <span class="name">${player.name}</span>
+                        <span class="score">${player.score} 🪙</span>
+                    `;
+                    leaderboardList.appendChild(li);
+                });
+            });
+        }
+
+        function createConfetti(color) {
+            for (let i = 0; i < 40; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = color || `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.top = '-10px';
+                document.body.appendChild(confetti);
+                const animation = confetti.animate([
+                    { top: '-10px', opacity: 1 },
+                    { top: '100vh', opacity: 0, transform: `rotate(${Math.random() * 1000}deg)` }
+                ], { duration: Math.random() * 2000 + 1000, easing: 'ease-out' });
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        checkExistingUser();
+    };
+</script>
+
+</body>
+</html>
