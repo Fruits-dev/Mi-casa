@@ -1,225 +1,640 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cuestionario de Español: La Casa</title>
+    <title>Spanish Quiz Master - Wheel of Fortune Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0b0e14;
-            --card-bg: rgba(23, 28, 41, 0.95);
-            --accent: #00d2ff;
-            --purple: #9d50bb;
-            --text: #e0e6ed;
-            --success: #00ff88;
-            --error: #ff4d4d;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --purple: #818cf8;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+            --error: #f87171;
             --border: rgba(255, 255, 255, 0.1);
+            --gold: #fbbf24;
+            --wheel-border: #1e293b;
+            --terminal-bg: #000000;
         }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0; padding: 0;
+            font-family: 'Outfit', sans-serif;
             background-color: var(--bg);
             background-image: 
-                linear-gradient(var(--border) 1px, transparent 1px),
-                linear-gradient(90deg, var(--border) 1px, transparent 1px);
-            background-size: 35px 35px;
+                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.15) 0%, transparent 40%);
             color: var(--text);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; padding: 20px; overflow-x: hidden;
         }
 
-        .game-container {
-            width: 95%;
-            max-width: 550px;
-            z-index: 10;
-        }
+        .game-container { width: 100%; max-width: 500px; animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
         .panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(15px);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            margin-bottom: 20px;
+            background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 24px; padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); margin-bottom: 24px;
         }
 
-        .stats-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
+        .stats-row { display: flex; justify-content: space-between; margin-bottom: 24px; gap: 12px; }
         .stat-pill {
-            background: rgba(0, 0, 0, 0.4);
-            padding: 10px 18px;
-            border-radius: 50px;
-            border: 1px solid var(--accent);
-            font-weight: bold;
-            color: var(--accent);
-            font-size: 0.9rem;
+            flex: 1; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 16px;
+            border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center;
         }
+        .stat-pill:first-child { border-left: 3px solid var(--gold); }
+        .stat-pill:last-child { border-left: 3px solid var(--accent); }
+        .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-value { font-size: 1.2rem; font-weight: 800; color: #fff; }
 
-        h2 {
-            margin-top: 0;
-            font-size: 1.15rem;
-            text-align: center;
-            min-height: 70px;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 10px;
-            line-height: 1.4;
-        }
+        h2 { text-align: center; font-size: 1.25rem; line-height: 1.5; margin: 0 0 24px 0; min-height: 60px; }
 
-        .options-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
         .btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border);
-            color: white;
-            padding: 16px 20px;
-            border-radius: 14px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
-            line-height: 1.3;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--text);
+            padding: 18px; border-radius: 16px; cursor: pointer; transition: all 0.2s;
+            text-align: left; font-size: 1rem; font-family: inherit;
+        }
+        .btn:hover { background: rgba(255, 255, 255, 0.08); transform: translateX(5px); border-color: var(--accent); }
+        .btn.correct { background: var(--success) !important; color: #064e3b !important; font-weight: 600; }
+        .btn.wrong { background: var(--error) !important; color: #7f1d1d !important; font-weight: 600; }
+
+        /* Wheel of Fortune Styling */
+        .wheel-section { text-align: center; position: relative; }
+        .wheel-title { font-size: 0.8rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+        
+        .wheel-outer {
+            position: relative; width: 280px; height: 280px; margin: 0 auto 24px;
+            padding: 10px; border-radius: 50%;
+            background: #1e293b;
+            box-shadow: 0 0 0 5px #1e293b, 0 0 20px rgba(0,0,0,0.5);
         }
 
-        .btn:hover {
-            background: var(--accent);
-            color: var(--bg);
-            transform: translateY(-2px);
+        .wheel-outer::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%; border: 8px dotted #fff; opacity: 0.3; animation: rotateLights 10s linear infinite;
+        }
+        @keyframes rotateLights { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 30px; height: 40px; background: #fff; clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 30; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .wheel-container {
+            width: 100%; height: 100%; border-radius: 50%; position: relative;
+            overflow: hidden; transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1);
+            background: #1e293b; border: 4px solid #fff;
+        }
+
+        .wheel-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 50px; height: 50px; background: #fff; border-radius: 50%; z-index: 25;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #1e293b; font-size: 0.8rem;
+        }
+
+        .segment {
+            position: absolute; width: 50%; height: 50%; transform-origin: 100% 100%; left: 0; top: 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .segment-text {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(45deg);
+            color: white; font-weight: 800; font-size: 0.8rem; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            white-space: nowrap;
         }
 
         .shop-btn {
-            width: 100%;
-            background: linear-gradient(135deg, var(--accent), var(--purple));
-            border: none;
-            font-weight: 800;
-            padding: 18px;
-            text-transform: uppercase;
-            border-radius: 14px;
-            color: white;
-            cursor: pointer;
+            width: 100%; background: linear-gradient(135deg, var(--accent), var(--purple));
+            border: none; font-weight: 800; padding: 18px; border-radius: 16px; color: white;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; font-family: inherit;
+            box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4); transition: all 0.3s;
+        }
+        .shop-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+        .shop-btn:disabled { background: #334155; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
+
+        .feedback { text-align: center; height: 30px; margin-top: 20px; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .confetti { position: fixed; width: 10px; height: 10px; z-index: 100; }
+
+        /* Leaderboard Styling */
+        .leaderboard-panel { margin-top: 24px; }
+        .leaderboard-title { font-size: 1rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; text-align: center; }
+        .leaderboard-list { list-style: none; padding: 0; margin: 0; }
+        .leaderboard-item {
+            display: flex; justify-content: space-between; padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+        .leaderboard-item.top { border-color: var(--gold); background: rgba(251, 191, 36, 0.1); }
+        .rank { font-weight: 800; color: var(--gold); margin-right: 10px; }
+        .name { flex: 1; font-weight: 600; }
+        .score { font-weight: 800; color: var(--accent); }
+
+        /* Overlay Styling */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .overlay-box {
+            background: var(--card-bg); padding: 30px; border-radius: 24px;
+            border: 1px solid var(--accent); width: 90%; max-width: 450px; text-align: center;
+        }
+        .input-field {
+            width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border);
+            background: rgba(0,0,0,0.3); color: white; font-size: 1rem; margin-bottom: 20px;
+            outline: none; font-family: inherit; text-align: center;
+        }
+        .input-field:focus { border-color: var(--accent); }
+
+        .user-tag {
+            font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px; text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .logout-btn {
+            background: none; border: none; color: var(--error); cursor: pointer;
+            font-size: 0.7rem; text-decoration: underline; padding: 0;
         }
 
-        .feedback {
-            text-align: center;
-            height: 25px;
-            margin-top: 20px;
-            font-weight: bold;
+        /* Terminal Styling */
+        .terminal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); display: none; flex-direction: column;
+            padding: 20px; z-index: 2000; font-family: 'Fira Code', monospace;
         }
+        .terminal-header { display: flex; justify-content: space-between; color: var(--success); border-bottom: 1px solid var(--success); padding-bottom: 10px; margin-bottom: 20px; }
+        .terminal-body { flex: 1; overflow-y: auto; color: var(--success); font-size: 0.9rem; line-height: 1.4; }
+        .terminal-input-line { display: flex; align-items: center; gap: 10px; color: var(--success); }
+        .terminal-input {
+            background: none; border: none; color: var(--success); outline: none;
+            flex: 1; font-family: inherit; font-size: inherit;
+        }
+        .terminal-close { cursor: pointer; color: var(--error); font-weight: bold; }
+
+        @media (max-width: 400px) { .wheel-outer { width: 240px; height: 240px; } }
     </style>
 </head>
 <body>
 
+<!-- Name Input Overlay -->
+<div id="name-overlay" class="overlay">
+    <div class="overlay-box">
+        <h3 id="overlay-title">Welcome, Player!</h3>
+        <p id="overlay-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Enter your name for the leaderboard:</p>
+        <input type="text" id="player-name-input" class="input-field" placeholder="Your Name" maxlength="15">
+        <button class="shop-btn" id="start-game-btn">Start Playing</button>
+    </div>
+</div>
+
+<!-- Terminal Overlay -->
+<div id="terminal-overlay" class="terminal-overlay">
+    <div class="terminal-header">
+        <span>SYSTEM TERMINAL v1.0.4</span>
+        <span class="terminal-close" id="close-terminal">EXIT</span>
+    </div>
+    <div class="terminal-body" id="terminal-output">
+        <div>[SYSTEM] ACCESS RESTRICTED. ENTER PASSWORD.</div>
+    </div>
+    <div class="terminal-input-line">
+        <span>></span>
+        <input type="password" id="terminal-input" class="terminal-input" autofocus>
+    </div>
+</div>
+
 <div class="game-container">
+    <div class="user-tag" id="user-tag" style="display: none;">
+        Playing as: <b id="display-name" style="color: var(--accent);"></b>
+        <button class="logout-btn" id="logout-btn">(Change Name)</button>
+        <span style="color: var(--border); margin: 0 5px;">|</span>
+        <button class="logout-btn" id="open-terminal-btn" style="color: var(--text-muted);">Terminal</button>
+    </div>
+
     <div class="panel">
         <div class="stats-row">
-            <div class="stat-pill">🪙 Monedas: <span id="coins">0</span></div>
-            <div class="stat-pill">⚡ Multi: x<span id="multi">1</span></div>
+            <div class="stat-pill">
+                <span class="stat-label">Balance</span>
+                <span class="stat-value">🪙 <span id="coins">0</span></span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Multiplier</span>
+                <span class="stat-value">⚡ x<span id="multi">1</span></span>
+            </div>
         </div>
-        <h2 id="question">Cargando preguntas...</h2>
+        <h2 id="question">Loading...</h2>
         <div class="options-grid" id="options-grid"></div>
         <div class="feedback" id="msg"></div>
     </div>
 
+    <div class="panel wheel-section">
+        <div class="wheel-title">Wheel of Fortune</div>
+        <div class="wheel-outer">
+            <div class="wheel-pointer"></div>
+            <div class="wheel-center">SPIN</div>
+            <div id="wheel" class="wheel-container"></div>
+        </div>
+        <button class="shop-btn" id="spin-btn">Spin for 25 Coins</button>
+        <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 12px;">Win Multipliers, Coins, or Lose it all!</p>
+    </div>
+
     <div class="panel">
-        <div style="text-align:center; font-size: 0.7rem; color: var(--purple); margin-bottom: 10px; font-weight: bold;">TIENDA DE MEJORAS</div>
-        <button class="shop-btn" id="buy-multi">
-            Mejorar Multiplicador (Costo fijo: <span id="cost">50</span>)
+        <button class="shop-btn" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); box-shadow: none;" id="buy-multi">
+            Buy +1 Multiplier <span style="color: var(--gold); margin-left: 8px;">(100 🪙)</span>
         </button>
+    </div>
+
+    <!-- Leaderboard Panel -->
+    <div class="panel leaderboard-panel">
+        <div class="leaderboard-title">🏆 Global Leaderboard</div>
+        <ul class="leaderboard-list" id="leaderboard-list">
+            <li class="leaderboard-item" style="justify-content: center; color: var(--text-muted);">Loading rankings...</li>
+        </ul>
     </div>
 </div>
 
 <script>
+    // --- FIREBASE REST API CONFIG ---
+    const DB_URL = "https://spanish-47f2f-default-rtdb.firebaseio.com";
+
     window.onload = function() {
         const questions = [
-            { q: "Completa la frase: Mi primo _________ en una casa grande.", a: "vive", options: ["vive", "viven", "vivo", "vivimos"] },
-            { q: "Completa la frase: En mi familia ________ cinco personas y _______ en un piso moderno.", a: "hay, vivimos", options: ["hay, vivimos", "somos, vivo", "están, viven", "hay, vive"] },
-            { q: "Traduce: En el dormitorio de mi hermano hay un escritorio y una cama.", a: "In my brother's bedroom there is a desk and a bed", options: ["In my brother's bedroom there is a desk and a bed", "In my sister's bedroom there is a desk and a bed", "In my brother's house there is a desk and a bed", "In my bedroom there is a desk and a bed"] },
-            { q: "Corrige la frase: En mi piso somos tres dormitorios y una cocina", a: "En mi piso hay tres dormitorios y una cocina", options: ["En mi piso hay tres dormitorios y una cocina", "En mi piso tiene tres dormitorios y una cocina", "En mi piso son tres dormitorios y una cocina", "En mi piso están tres dormitorios y una cocina"] },
-            { q: "Traduce: En mi dormitorio no hay una alfombra.", a: "In my bedroom there is no carpet", options: ["In my bedroom there is no carpet", "In my bedroom there is a carpet", "In the kitchen there is no carpet", "In my bedroom there is no bed"] },
-            { q: "Organiza la frase: 'tienen / y / Mi / grande. / dormitorio / un / padre / madre / mi'", a: "Mi madre y mi padre tienen un dormitorio grande", options: ["Mi madre y mi padre tienen un dormitorio grande", "Mi padre y mi madre tienen dormitorio un grande", "Mi madre y mi padre tiene un dormitorio grande", "Mi madre y mi padre tienen el dormitorio grande"] },
-            { q: "¿Cómo se dice: 'I like my apartment because it is big and modern'?", a: "Me gusta mi piso porque es grande y moderno", options: ["Me gusta mi piso porque es grande y moderno", "Me gusta mi casa porque es grande y moderno", "Mi madre y mi padre tienen un dormitorio grande", "Me gusta mi piso porque es feo y moderno"] },
-            { q: "¿Cuál es el significado de: Mis tíos viven en una casa grande en la montaña?", a: "My aunt and my uncle live in a big house in the mountains", options: ["My aunt and my uncle live in a big house in the mountains", "My grandparents live in a big house in the mountains", "My aunt and my uncle live in a small house in the mountains", "My aunt and my uncle live in a big house on the coast"] }
+            { q: "Complete: Mi primo _________ en una casa grande.", a: "vive", options: ["vive", "viven", "vivo", "vivimos"] },
+            { q: "Complete: En mi familia ________ cinco personas and _______ en un piso moderno.", a: "hay, vivimos", options: ["hay, vivimos", "somos, vivo", "están, viven", "hay, vive"] },
+            { q: "Translate: En el dormitorio de mi hermano hay un escritorio.", a: "In my brother's bedroom there is a desk and a bed", options: ["In my brother's bedroom there is a desk and a bed", "In my sister's bedroom there is a desk and a bed", "In my brother's house there is a desk and a bed", "In my bedroom there is a desk and a bed"] },
+            { q: "Fix: En mi piso hay tres dormitorios y una cocina...", a: "En mi piso hay tres dormitorios y una cocina", options: ["En mi piso hay tres dormitorios y una cocina", "En mi piso tiene tres dormitorios y una cocina", "En mi piso son tres dormitorios y una cocina", "En mi piso están tres dormitorios y una cocina"] }
         ];
 
-        let coins = 0;
+        const wheelSegments = [
+            { label: "BANKRUPT", color: "#000000", type: "bankrupt" },
+            { label: "1x MULTI", color: "#38bdf8", type: "multi", value: 1 },
+            { label: "50 COINS", color: "#4ade80", type: "coins", value: 50 },
+            { label: "2x MULTI", color: "#818cf8", type: "multi", value: 2 },
+            { label: "100 COINS", color: "#fbbf24", type: "coins", value: 100 },
+            { label: "3x MULTI", color: "#f472b6", type: "multi", value: 3 },
+            { label: "25 COINS", color: "#4ade80", type: "coins", value: 25 },
+            { label: "JACKPOT", color: "#f87171", type: "coins", value: 250 },
+            { label: "1x MULTI", color: "#38bdf8", type: "multi", value: 1 },
+            { label: "LOSE 50", color: "#475569", type: "lose", value: 50 },
+            { label: "2x MULTI", color: "#818cf8", type: "multi", value: 2 },
+            { label: "500 COINS", color: "#fbbf24", type: "coins", value: 500 }
+        ];
+
+        let coins = 50; 
         let multiplier = 1;
-        const upgradeCost = 50; // Const used so it never changes
         let currentQ = null;
+        let isSpinning = false;
+        let rotation = 0;
+        let playerName = "";
+        let isChangingName = false;
+        
+        // Cheat flags
+        let cheat100 = false;
 
         const qEl = document.getElementById('question');
         const optGrid = document.getElementById('options-grid');
         const coinEl = document.getElementById('coins');
         const multiEl = document.getElementById('multi');
         const msgEl = document.getElementById('msg');
-        const shopBtn = document.getElementById('buy-multi');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const buyMultiBtn = document.getElementById('buy-multi');
+        const leaderboardList = document.getElementById('leaderboard-list');
+        const nameOverlay = document.getElementById('name-overlay');
+        const userTag = document.getElementById('user-tag');
+        const displayName = document.getElementById('display-name');
+
+        // --- TERMINAL SYSTEM ---
+        const terminalOverlay = document.getElementById('terminal-overlay');
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+        const openTerminalBtn = document.getElementById('open-terminal-btn');
+        const closeTerminalBtn = document.getElementById('close-terminal');
+        let terminalAuthenticated = false;
+
+        openTerminalBtn.onclick = () => {
+            terminalOverlay.style.display = 'flex';
+            terminalInput.focus();
+        };
+
+        closeTerminalBtn.onclick = () => {
+            terminalOverlay.style.display = 'none';
+        };
+
+        terminalInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+                const val = terminalInput.value.trim();
+                terminalInput.value = '';
+                processTerminalCommand(val);
+            }
+        };
+
+        function processTerminalCommand(cmd) {
+            const line = document.createElement('div');
+            line.innerText = `> ${terminalAuthenticated ? cmd : '********'}`;
+            terminalOutput.appendChild(line);
+
+            if (!terminalAuthenticated) {
+                if (cmd === 'Warszawa2014!') {
+                    terminalAuthenticated = true;
+                    terminalInput.type = 'text';
+                    printTerminal("[SYSTEM] AUTHENTICATION SUCCESSFUL. WELCOME ADMIN.");
+                    printTerminal("[SYSTEM] AVAILABLE CODES: 100%, gamble");
+                } else {
+                    printTerminal("[ERROR] INVALID PASSWORD.");
+                }
+                return;
+            }
+
+            // Authenticated commands
+            if (cmd === '100%') {
+                cheat100 = true;
+                printTerminal("[SUCCESS] CHEAT ACTIVATED: 100% WIN RATE ENABLED.");
+            } else if (cmd === 'gamble') {
+                coins += 25;
+                updateDisplay();
+                saveProgress();
+                printTerminal("[SUCCESS] GAMBLE CODE ACCEPTED: +25 COINS ADDED.");
+            } else if (cmd === 'clear') {
+                terminalOutput.innerHTML = '<div>[SYSTEM] TERMINAL CLEARED.</div>';
+            } else if (cmd === 'help') {
+                printTerminal("[SYSTEM] CODES: 100% (No Bankrupt/Lose), gamble (+25 Coins), clear, help");
+            } else {
+                printTerminal(`[ERROR] UNKNOWN COMMAND: ${cmd}`);
+            }
+            
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function printTerminal(text) {
+            const line = document.createElement('div');
+            line.innerText = text;
+            terminalOutput.appendChild(line);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        // --- GLOBAL LEADERBOARD (REST API) ---
+        async function syncScore() {
+            if (!playerName) return;
+            const data = {
+                name: playerName,
+                score: coins,
+                multiplier: multiplier,
+                timestamp: Date.now()
+            };
+            try {
+                await fetch(`${DB_URL}/leaderboard/${playerName}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                });
+                fetchLeaderboard();
+            } catch (e) { console.error("Sync Error:", e); }
+        }
+
+        async function fetchLeaderboard() {
+            try {
+                const res = await fetch(`${DB_URL}/leaderboard.json`);
+                const data = await res.json();
+                if (!data) {
+                    leaderboardList.innerHTML = '<li class="leaderboard-item" style="justify-content: center; color: var(--text-muted);">No rankings yet!</li>';
+                    return;
+                }
+                const sorted = Object.values(data).sort((a, b) => b.score - a.score).slice(0, 10);
+                leaderboardList.innerHTML = '';
+                sorted.forEach((player, index) => {
+                    const li = document.createElement('li');
+                    li.className = `leaderboard-item ${index < 3 ? 'top' : ''}`;
+                    li.innerHTML = `
+                        <span class="rank">#${index + 1}</span>
+                        <span class="name">${player.name}</span>
+                        <span class="score">${player.score} 🪙</span>
+                    `;
+                    leaderboardList.appendChild(li);
+                });
+            } catch (e) { console.error("Fetch Error:", e); }
+        }
+
+        async function removeOldName(oldName) {
+            try {
+                await fetch(`${DB_URL}/leaderboard/${oldName}.json`, { method: 'DELETE' });
+            } catch (e) { console.error("Delete Error:", e); }
+        }
+
+        // --- LOGIN / SAVE SYSTEM ---
+        function checkExistingUser() {
+            const savedName = localStorage.getItem('quiz_player_name');
+            if (savedName) {
+                playerName = savedName;
+                const savedCoins = localStorage.getItem('quiz_coins');
+                const savedMulti = localStorage.getItem('quiz_multi');
+                if (savedCoins) coins = parseInt(savedCoins);
+                if (savedMulti) multiplier = parseInt(savedMulti);
+                showUserTag();
+                initGame();
+            } else {
+                nameOverlay.style.display = 'flex';
+            }
+        }
+
+        document.getElementById('start-game-btn').onclick = async function() {
+            const input = document.getElementById('player-name-input').value.trim();
+            if (input) {
+                const oldName = playerName;
+                playerName = input;
+                if (isChangingName && oldName && oldName !== playerName) {
+                    await removeOldName(oldName);
+                }
+                localStorage.setItem('quiz_player_name', playerName);
+                nameOverlay.style.display = 'none';
+                isChangingName = false;
+                showUserTag();
+                if (!currentQ) initGame(); else syncScore();
+            } else {
+                alert("Please enter a name!");
+            }
+        };
+
+        document.getElementById('logout-btn').onclick = function() {
+            isChangingName = true;
+            document.getElementById('overlay-title').innerText = "Change Name";
+            document.getElementById('overlay-desc').innerText = "Your current progress will be moved to the new name.";
+            document.getElementById('player-name-input').value = playerName;
+            nameOverlay.style.display = 'flex';
+        };
+
+        function showUserTag() {
+            userTag.style.display = 'flex';
+            displayName.innerText = playerName;
+        }
+
+        function saveProgress() {
+            localStorage.setItem('quiz_coins', coins);
+            localStorage.setItem('quiz_multi', multiplier);
+            syncScore();
+        }
+
+        function initGame() {
+            initWheel();
+            updateDisplay();
+            loadNewQuestion();
+            syncScore();
+            setInterval(fetchLeaderboard, 5000); // Refresh every 5s
+        }
+
+        function initWheel() {
+            const segmentAngle = 360 / wheelSegments.length;
+            wheelSegments.forEach((seg, i) => {
+                const el = document.createElement('div');
+                el.className = 'segment';
+                el.style.backgroundColor = seg.color;
+                el.style.transform = `rotate(${i * segmentAngle}deg) skewY(${90 - segmentAngle}deg)`;
+                const text = document.createElement('div');
+                text.className = 'segment-text';
+                text.innerText = seg.label;
+                text.style.transform = `skewY(-${90 - segmentAngle}deg) rotate(${segmentAngle / 2}deg) translateY(-90px)`;
+                el.appendChild(text);
+                wheel.appendChild(el);
+            });
+        }
 
         function loadNewQuestion() {
             let nextQ;
-            do { nextQ = questions[Math.floor(Math.random() * questions.length)]; } 
-            while (nextQ === currentQ);
-            
+            do { nextQ = questions[Math.floor(Math.random() * questions.length)]; } while (nextQ === currentQ);
             currentQ = nextQ;
             qEl.innerText = currentQ.q;
             optGrid.innerHTML = '';
-            msgEl.innerText = '';
-            
             [...currentQ.options].sort(() => Math.random() - 0.5).forEach(opt => {
                 const b = document.createElement('button');
                 b.className = 'btn';
                 b.innerText = opt;
-                b.onclick = () => {
-                    if (opt === currentQ.a) {
-                        const gain = 10 * multiplier;
-                        coins += gain;
-                        msgEl.style.color = 'var(--success)';
-                        msgEl.innerText = "¡Correcto! +" + gain;
-                        updateDisplay();
-                        optGrid.style.pointerEvents = 'none';
-                        setTimeout(() => { optGrid.style.pointerEvents = 'all'; loadNewQuestion(); }, 1000);
-                    } else {
-                        msgEl.style.color = 'var(--error)';
-                        msgEl.innerText = "¡Casi! Prueba otra vez.";
-                    }
-                };
+                b.onclick = () => handleAnswer(opt, b);
                 optGrid.appendChild(b);
             });
         }
 
-        shopBtn.onclick = () => {
-            if (coins >= upgradeCost) {
-                coins -= upgradeCost;
-                multiplier++;
-                msgEl.style.color = 'var(--accent)';
-                msgEl.innerText = "¡Multiplicador Nivel " + multiplier + "!";
+        function handleAnswer(selected, btn) {
+            const allBtns = optGrid.querySelectorAll('.btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+            if (selected === currentQ.a) {
+                const reward = 10 * multiplier;
+                coins += reward;
+                btn.classList.add('correct');
+                msgEl.style.color = 'var(--success)';
+                msgEl.innerHTML = `✨ Correct! +${reward}`;
                 updateDisplay();
+                saveProgress();
+                setTimeout(() => { msgEl.innerText = ""; loadNewQuestion(); }, 1200);
             } else {
+                btn.classList.add('wrong');
                 msgEl.style.color = 'var(--error)';
-                msgEl.innerText = "¡Te faltan monedas!";
+                msgEl.innerHTML = `❌ Try again!`;
+                setTimeout(() => {
+                    msgEl.innerText = "";
+                    allBtns.forEach(b => { b.style.pointerEvents = 'all'; b.classList.remove('wrong'); });
+                }, 1000);
+            }
+        }
+
+        spinBtn.onclick = function() {
+            if (isSpinning || coins < 25) return;
+            coins -= 25;
+            isSpinning = true;
+            updateDisplay();
+            msgEl.style.color = 'var(--accent)';
+            msgEl.innerText = "Big money, big money...";
+            
+            const segmentAngle = 360 / wheelSegments.length;
+            let randomIndex;
+            
+            if (cheat100) {
+                // Filter out bankrupt and lose segments
+                const safeIndices = [];
+                wheelSegments.forEach((seg, i) => {
+                    if (seg.type !== 'bankrupt' && seg.type !== 'lose') safeIndices.push(i);
+                });
+                randomIndex = safeIndices[Math.floor(Math.random() * safeIndices.length)];
+            } else {
+                randomIndex = Math.floor(Math.random() * wheelSegments.length);
+            }
+            
+            const extraDegrees = (wheelSegments.length - randomIndex) * segmentAngle - (segmentAngle / 2);
+            const totalSpins = 8 * 360; 
+            rotation += totalSpins + extraDegrees - (rotation % 360); 
+            wheel.style.transform = `rotate(${rotation}deg)`;
+            setTimeout(() => {
+                isSpinning = false;
+                const result = wheelSegments[randomIndex];
+                processWheelResult(result);
+                updateDisplay();
+                saveProgress();
+            }, 5000);
+        };
+
+        function processWheelResult(res) {
+            if (res.type === "bankrupt") {
+                coins = 0; multiplier = 1;
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerText = "😱 BANKRUPT! Lost everything!";
+            } else if (res.type === "multi") {
+                multiplier += res.value;
+                msgEl.style.color = 'var(--purple)';
+                msgEl.innerText = `🔥 MULTIPLIER! +${res.value}x`;
+                createConfetti("#818cf8");
+            } else if (res.type === "coins") {
+                coins += res.value;
+                msgEl.style.color = 'var(--success)';
+                msgEl.innerText = `💰 WIN! +${res.value} Coins`;
+                createConfetti("#fbbf24");
+            } else if (res.type === "lose") {
+                coins = Math.max(0, coins - res.value);
+                msgEl.style.color = 'var(--error)';
+                msgEl.innerText = `📉 OUCH! Lost ${res.value} Coins`;
+            }
+        }
+
+        buyMultiBtn.onclick = () => {
+            if (coins >= 100) {
+                coins -= 100; multiplier++;
+                updateDisplay(); saveProgress();
+                msgEl.style.color = 'var(--gold)';
+                msgEl.innerText = "⚡ Multiplier Upgraded!";
+                setTimeout(() => { msgEl.innerText = ""; }, 1500);
             }
         };
 
         function updateDisplay() {
             coinEl.innerText = coins;
             multiEl.innerText = multiplier;
+            spinBtn.disabled = coins < 25 || isSpinning;
+            buyMultiBtn.disabled = coins < 100 || isSpinning;
         }
 
-        loadNewQuestion();
+        function createConfetti(color) {
+            for (let i = 0; i < 40; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = color || `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.top = '-10px';
+                document.body.appendChild(confetti);
+                const animation = confetti.animate([
+                    { top: '-10px', opacity: 1 },
+                    { top: '100vh', opacity: 0, transform: `rotate(${Math.random() * 1000}deg)` }
+                ], { duration: Math.random() * 2000 + 1000, easing: 'ease-out' });
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        checkExistingUser();
     };
 </script>
+
 </body>
 </html>
